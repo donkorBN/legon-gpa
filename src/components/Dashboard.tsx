@@ -4,7 +4,7 @@ import {
     AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer,
     BarChart, Bar, Cell
 } from 'recharts';
-import { ChevronDown, ChevronUp } from 'lucide-react';
+import { ChevronDown, ChevronUp, AlertTriangle } from 'lucide-react';
 import type { TranscriptAnalysis } from '../utils/gpaCalculator';
 import { calculateCreditsToFirstClass, getGradeDistribution } from '../utils/analytics';
 
@@ -16,6 +16,12 @@ interface DashboardProps {
 const Dashboard: React.FC<DashboardProps> = ({ data, onReset: _onReset }) => {
     const creditsToFirstClass = calculateCreditsToFirstClass(data);
     const gradeDistribution = getGradeDistribution(data);
+
+    // Calculate "Raw" CGPA from courses to check for discrepancy
+    const totalGpt = data.semesters.reduce((sum, s) => sum + s.totalGpt, 0);
+    const totalCredits = data.semesters.reduce((sum, s) => sum + s.totalCredits, 0);
+    const rawCgpa = totalCredits > 0 ? totalGpt / totalCredits : 0;
+    const hasDiscrepancy = Math.abs(rawCgpa - data.cgpa) > 0.01;
 
     const trendData = data.semesters.map((sem: any, idx: number) => {
         let runningGpt = 0;
@@ -41,6 +47,17 @@ const Dashboard: React.FC<DashboardProps> = ({ data, onReset: _onReset }) => {
         >
             {/* Bento Grid Layout */}
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                {/* Discrepancy Alert */}
+                {hasDiscrepancy && (
+                    <div className="md:col-span-4 p-3 bg-amber-500/10 border border-amber-500/20 rounded-lg flex items-center gap-3">
+                        <AlertTriangle className="w-5 h-5 text-amber-500 shrink-0" />
+                        <p className="text-sm text-amber-200">
+                            <span className="font-bold">Note:</span> Your transcript's official CGPA ({data.cgpa.toFixed(2)}) differs from the calculation based on listed courses ({rawCgpa.toFixed(2)}).
+                            We are using the official value.
+                        </p>
+                    </div>
+                )}
+
                 {/* Main Stats */}
                 <div className="md:col-span-2 p-6 rounded-xl bg-zinc-900/50 border border-zinc-800">
                     <div className="flex flex-col h-full justify-between">

@@ -40,9 +40,14 @@ UGRC223 INTRO. TO AFRICAN STUD: AFRICA & THE DIASPORA 3 A 12
 try {
     const result = parseTranscript(userText);
     console.log("Parsing Successful!");
+    console.log("Final CGPA:", result.cgpa);
+    console.log("Total Credits Taken:", result.totalCreditsTaken);
     console.log("Semesters found:", result.semesters.length);
     result.semesters.forEach(s => {
         console.log(`- ${s.name}: ${s.courses.length} courses`);
+        if (s.officialStats) {
+            console.log(`  Official Stats: CCT=${s.officialStats.cct}, CGPA=${s.officialStats.cgpa}`);
+        }
     });
 } catch (e) {
     console.error("Parsing Failed:", e);

@@ -15,6 +15,11 @@ export interface Semester {
     totalCredits: number;
     passedCredits: number;
     totalGpt: number;
+    officialStats?: {
+        cct: number;
+        ccp: number;
+        cgpa: number;
+    };
 }
 
 export interface Level {
@@ -60,13 +65,26 @@ export const parseTranscript = (text: string): TranscriptAnalysis => {
             if (currentSemester) {
                 semesters.push(finalizeSemester(currentSemester));
             }
+
+            // Extract Official Stats if present
+            const cctMatch = line.match(/CCT:\s*(\d+)/i);
+            const ccpMatch = line.match(/CCP:\s*(\d+)/i);
+            const cgpaMatch = line.match(/CGPA:\s*(\d+\.?\d*)/i);
+
+            const officialStats = (cctMatch && ccpMatch && cgpaMatch) ? {
+                cct: parseFloat(cctMatch[1]),
+                ccp: parseFloat(ccpMatch[1]),
+                cgpa: parseFloat(cgpaMatch[1])
+            } : undefined;
+
             currentSemester = {
                 name: line,
                 courses: [],
                 gpa: 0,
                 totalCredits: 0,
                 passedCredits: 0,
-                totalGpt: 0
+                totalGpt: 0,
+                officialStats
             };
             continue;
         }
@@ -173,6 +191,18 @@ const calculateAnalytics = (semesters: Semester[]): TranscriptAnalysis => {
 
     const cgpa = totalCreditsTaken > 0 ? totalGptAll / totalCreditsTaken : 0;
 
+    // Use Official Stats from the latest semester if available
+    // This overrides the calculated CGPA to match the transcript exactly
+    const latestSemester = semesters[semesters.length - 1];
+    const officialCgpa = latestSemester?.officialStats?.cgpa;
+    const finalCgpa = officialCgpa !== undefined ? officialCgpa : cgpa;
+
+    // Also use official CCT/CCP if available
+    const finalCct = latestSemester?.officialStats?.cct ?? totalCreditsTaken;
+    const finalCcp = latestSemester?.officialStats?.ccp ?? totalCreditsPassed;
+
+
+
     let weightedSum = 0;
     let totalWeight = 0;
 
@@ -188,6 +218,11 @@ const calculateAnalytics = (semesters: Semester[]): TranscriptAnalysis => {
     const fgpa = totalWeight > 0 ? weightedSum / totalWeight : 0;
 
     let degreeClass = 'N/A';
+    // Use finalCgpa for classification if FGPA is not relevant or just use FGPA logic
+    // Usually classification is based on FGPA. But if we are trusting official CGPA, maybe we should trust that?
+    // The user didn't provide official FGPA. So we stick to FGPA calculation or use CGPA if FGPA is 0.
+    // Let's stick to FGPA logic but maybe update it if needed.
+
     if (fgpa >= 3.60) degreeClass = 'First Class';
     else if (fgpa >= 3.00) degreeClass = 'Second Class (Upper)';
     else if (fgpa >= 2.00) degreeClass = 'Second Class (Lower)';
@@ -198,10 +233,10 @@ const calculateAnalytics = (semesters: Semester[]): TranscriptAnalysis => {
     return {
         semesters,
         levels: levelList.sort((a, b) => a.name.localeCompare(b.name)),
-        cgpa,
+        cgpa: finalCgpa,
         fgpa,
         degreeClass,
-        totalCreditsTaken,
-        totalCreditsPassed
+        totalCreditsTaken: finalCct,
+        totalCreditsPassed: finalCcp
     };
 };
