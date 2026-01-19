@@ -1,0 +1,203 @@
+import React from 'react';
+import { motion } from 'framer-motion';
+import {
+    AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer,
+    BarChart, Bar, Cell
+} from 'recharts';
+import { ChevronDown, ChevronUp } from 'lucide-react';
+import type { TranscriptAnalysis } from '../utils/gpaCalculator';
+import { calculateCreditsToFirstClass, getGradeDistribution } from '../utils/analytics';
+
+interface DashboardProps {
+    data: TranscriptAnalysis;
+    onReset: () => void;
+}
+
+const Dashboard: React.FC<DashboardProps> = ({ data, onReset: _onReset }) => {
+    const creditsToFirstClass = calculateCreditsToFirstClass(data);
+    const gradeDistribution = getGradeDistribution(data);
+
+    const trendData = data.semesters.map((sem: any, idx: number) => {
+        let runningGpt = 0;
+        let runningCredits = 0;
+        for (let i = 0; i <= idx; i++) {
+            runningGpt += data.semesters[i].totalGpt;
+            runningCredits += data.semesters[i].totalCredits;
+        }
+        const runningCgpa = runningCredits > 0 ? runningGpt / runningCredits : 0;
+
+        return {
+            name: sem.name.replace(/LEVEL|SEMESTER|First|Second/gi, '').trim().substring(0, 8),
+            gpa: parseFloat(sem.gpa.toFixed(2)),
+            cgpa: parseFloat(runningCgpa.toFixed(2)),
+        };
+    });
+
+    return (
+        <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            className="space-y-6"
+        >
+            {/* Bento Grid Layout */}
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                {/* Main Stats */}
+                <div className="md:col-span-2 p-6 rounded-xl bg-zinc-900/50 border border-zinc-800">
+                    <div className="flex flex-col h-full justify-between">
+                        <div>
+                            <p className="text-zinc-500 text-sm font-medium">Current CGPA</p>
+                            <h2 className="text-5xl font-bold mt-2 tracking-tight">{data.cgpa.toFixed(2)}</h2>
+                        </div>
+                        <div className="mt-8">
+                            <div className="flex items-center gap-2 mb-2">
+                                <div className={`w-2 h-2 rounded-full ${data.degreeClass === 'First Class' ? 'bg-emerald-500' : 'bg-zinc-500'}`} />
+                                <span className="text-sm font-medium text-zinc-300">{data.degreeClass}</span>
+                            </div>
+                            <p className="text-xs text-zinc-500">Based on official University of Ghana grading scale</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div className="md:col-span-2 grid grid-cols-2 gap-4">
+                    <div className="p-6 rounded-xl bg-zinc-900/50 border border-zinc-800">
+                        <p className="text-zinc-500 text-sm font-medium">FGPA (Est.)</p>
+                        <h3 className="text-3xl font-bold mt-2">{data.fgpa.toFixed(2)}</h3>
+                        <p className="text-xs text-zinc-500 mt-2">Weighted 1:1:2:2</p>
+                    </div>
+                    <div className="p-6 rounded-xl bg-zinc-900/50 border border-zinc-800">
+                        <p className="text-zinc-500 text-sm font-medium">Credits</p>
+                        <h3 className="text-3xl font-bold mt-2">{data.totalCreditsTaken}</h3>
+                        <p className="text-xs text-zinc-500 mt-2">{data.totalCreditsPassed} Passed</p>
+                    </div>
+                    <div className="col-span-2 p-6 rounded-xl bg-zinc-900/50 border border-zinc-800 flex items-center justify-between">
+                        <div>
+                            <p className="text-zinc-500 text-sm font-medium">First Class Goal</p>
+                            {creditsToFirstClass && creditsToFirstClass > 0 ? (
+                                <p className="text-sm text-zinc-300 mt-1">
+                                    Need <span className="text-white font-bold">{creditsToFirstClass}</span> credits of 'A'
+                                </p>
+                            ) : (
+                                <p className="text-sm text-emerald-400 mt-1">Target Achieved</p>
+                            )}
+                        </div>
+                        <div className="h-10 w-10 rounded-full bg-zinc-800 flex items-center justify-center">
+                            <TargetIcon className="w-5 h-5 text-zinc-400" />
+                        </div>
+                    </div>
+                </div>
+
+                {/* Charts */}
+                <div className="md:col-span-3 p-6 rounded-xl bg-zinc-900/50 border border-zinc-800 h-80">
+                    <h3 className="text-sm font-medium text-zinc-400 mb-6">Performance Trend</h3>
+                    <ResponsiveContainer width="100%" height="85%">
+                        <AreaChart data={trendData}>
+                            <defs>
+                                <linearGradient id="colorGpa" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="5%" stopColor="#fff" stopOpacity={0.1} />
+                                    <stop offset="95%" stopColor="#fff" stopOpacity={0} />
+                                </linearGradient>
+                            </defs>
+                            <XAxis dataKey="name" stroke="#52525b" fontSize={10} tickLine={false} axisLine={false} />
+                            <YAxis stroke="#52525b" fontSize={10} tickLine={false} axisLine={false} domain={[0, 4]} />
+                            <Tooltip
+                                contentStyle={{ backgroundColor: '#18181b', border: '1px solid #27272a', borderRadius: '8px' }}
+                                itemStyle={{ color: '#e4e4e7', fontSize: '12px' }}
+                            />
+                            <Area type="monotone" dataKey="gpa" stroke="#fff" strokeWidth={2} fillOpacity={1} fill="url(#colorGpa)" />
+                            <Area type="monotone" dataKey="cgpa" stroke="#71717a" strokeWidth={2} strokeDasharray="4 4" fill="transparent" />
+                        </AreaChart>
+                    </ResponsiveContainer>
+                </div>
+
+                <div className="md:col-span-1 p-6 rounded-xl bg-zinc-900/50 border border-zinc-800">
+                    <h3 className="text-sm font-medium text-zinc-400 mb-6">Grades</h3>
+                    <ResponsiveContainer width="100%" height="85%">
+                        <BarChart data={gradeDistribution}>
+                            <XAxis dataKey="name" stroke="#52525b" fontSize={10} tickLine={false} axisLine={false} />
+                            <Tooltip
+                                cursor={{ fill: 'transparent' }}
+                                contentStyle={{ backgroundColor: '#18181b', border: '1px solid #27272a', borderRadius: '8px' }}
+                            />
+                            <Bar dataKey="value" radius={[4, 4, 0, 0]}>
+                                {gradeDistribution.map((entry, index) => (
+                                    <Cell key={`cell-${index}`} fill={entry.name === 'A' ? '#fff' : '#52525b'} />
+                                ))}
+                            </Bar>
+                        </BarChart>
+                    </ResponsiveContainer>
+                </div>
+            </div>
+
+            {/* Semester List */}
+            <div className="space-y-3">
+                <h3 className="text-sm font-medium text-zinc-500 px-1">Detailed Breakdown</h3>
+                {data.semesters.map((sem: any, idx: number) => (
+                    <SemesterRow key={idx} semester={sem} />
+                ))}
+            </div>
+        </motion.div>
+    );
+};
+
+const SemesterRow = ({ semester }: { semester: any }) => {
+    const [isOpen, setIsOpen] = React.useState(false);
+
+    return (
+        <div className="border border-zinc-800 rounded-lg bg-zinc-900/30 overflow-hidden">
+            <button
+                onClick={() => setIsOpen(!isOpen)}
+                className="w-full flex items-center justify-between p-4 hover:bg-zinc-900/50 transition-colors"
+            >
+                <div className="flex items-center gap-4">
+                    <div className="w-8 h-8 rounded bg-zinc-800 flex items-center justify-center text-xs font-bold">
+                        {semester.gpa.toFixed(2)}
+                    </div>
+                    <div className="text-left">
+                        <p className="text-sm font-medium text-zinc-200">{semester.name}</p>
+                        <p className="text-xs text-zinc-500">{semester.totalCredits} Credits</p>
+                    </div>
+                </div>
+                {isOpen ? <ChevronUp className="w-4 h-4 text-zinc-500" /> : <ChevronDown className="w-4 h-4 text-zinc-500" />}
+            </button>
+
+            {isOpen && (
+                <div className="border-t border-zinc-800">
+                    <table className="w-full text-sm text-left">
+                        <thead className="text-xs text-zinc-500 bg-zinc-900/50">
+                            <tr>
+                                <th className="px-4 py-2 font-medium">Code</th>
+                                <th className="px-4 py-2 font-medium">Course</th>
+                                <th className="px-4 py-2 font-medium text-right">Cr</th>
+                                <th className="px-4 py-2 font-medium text-right">Gr</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {semester.courses.map((course: any, i: number) => (
+                                <tr key={i} className="border-b border-zinc-800/50 last:border-0">
+                                    <td className="px-4 py-2 text-zinc-400 font-mono text-xs">{course.code}</td>
+                                    <td className="px-4 py-2 text-zinc-300 truncate max-w-[200px]">{course.title || '-'}</td>
+                                    <td className="px-4 py-2 text-zinc-500 text-right">{course.credits}</td>
+                                    <td className="px-4 py-2 text-right">
+                                        <span className={`text-xs font-medium px-1.5 py-0.5 rounded ${course.grade === 'A' ? 'bg-white text-black' : 'text-zinc-400 bg-zinc-800'}`}>
+                                            {course.grade}
+                                        </span>
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
+            )}
+        </div>
+    );
+};
+
+const TargetIcon = ({ className }: { className?: string }) => (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+        <circle cx="12" cy="12" r="10" />
+        <circle cx="12" cy="12" r="6" />
+        <circle cx="12" cy="12" r="2" />
+    </svg>
+);
+
+export default Dashboard;
