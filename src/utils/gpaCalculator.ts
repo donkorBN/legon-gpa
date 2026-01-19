@@ -47,7 +47,13 @@ export const parseTranscript = (text: string): TranscriptAnalysis => {
     let currentSemester: Semester | null = null;
 
     const semesterRegex = /(?:LEVEL\s+\d{3}|(?:FIRST|SECOND)\s+SEMESTER|\d{4}\/\d{4})/i;
-    const courseLineRegex = /([A-Z]{4}\s?\d{3}).*?(\d)\s+([A-F][+]?|N\/A)\s+(\d+\.\d{2})/;
+    // Updated Regex:
+    // 1. Code: ([A-Z]{4}\s?\d{3}) - Matches 4 letters, optional space, 3 digits.
+    // 2. Title: .*? - Non-greedy match for title.
+    // 3. Credits: (\d) - Matches single digit credits.
+    // 4. Grade: ([A-F][+]?|N\/A) - Matches Grades or N/A.
+    // 5. GPT: (\d+(?:\.\d+)?|N\/A) - Matches Float, Integer, or N/A.
+    const courseLineRegex = /([A-Z]{4}\s?\d{3}).*?(\d)\s+([A-F][+]?|N\/A)\s+(\d+(?:\.\d+)?|N\/A)/;
 
     for (const line of lines) {
         if (semesterRegex.test(line) && (line.toUpperCase().includes("SEMESTER") || line.toUpperCase().includes("LEVEL"))) {
