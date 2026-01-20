@@ -111,8 +111,9 @@ export const parseTranscript = (text: string): TranscriptAnalysis => {
 
                 if (!title) title = code;
 
-                // UGRC courses with D or D+ are also considered for "resit" simulation (improvement)
-                // Standard resits are E or F
+                // Resit Eligibility:
+                // 1. Failures (E/F) - Any course
+                // 2. UGRC (D/D+) - Allowed to retake
                 const isResit = grade === 'E' || grade === 'F' || (code.startsWith('UGRC') && (grade === 'D' || grade === 'D+'));
 
                 if (grade !== 'N/A') {

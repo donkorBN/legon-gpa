@@ -43,14 +43,22 @@ export const SimulationPanel: React.FC<SimulationPanelProps> = ({ data }) => {
         resitCourses.forEach(course => {
             const simGrade = resitSimulations[course.code];
             if (simGrade) {
-                // Resit adds NEW credits and NEW GPT. Old one stays.
+                // Additive Model: The resit is treated as a completely new attempt.
+                // We simply ADD the new credits and GPT to the existing totals.
+                // The previous grade remains in the calculation history.
                 totalGpaCredits += course.credits;
                 totalGpt += course.credits * GRADE_POINTS[simGrade];
             }
         });
 
         const simCgpa = totalGpaCredits > 0 ? totalGpt / totalGpaCredits : 0;
-        return { cgpa: simCgpa, totalCredits: totalGpaCredits };
+        return {
+            cgpa: simCgpa,
+            totalCredits: totalGpaCredits,
+            totalGpt: totalGpt,
+            addedCredits: totalGpaCredits - data.totalGpaCredits,
+            addedGpt: totalGpt - data.semesters.reduce((sum, s) => sum + s.totalGpt, 0)
+        };
     }, [data, pendingCourses, resitCourses, pendingSimulations, resitSimulations]);
 
     if (pendingCourses.length === 0 && resitCourses.length === 0) return null;
@@ -121,14 +129,37 @@ export const SimulationPanel: React.FC<SimulationPanelProps> = ({ data }) => {
                 </div>
 
                 {/* Results Footer */}
-                <div className="mt-6 pt-4 border-t border-indigo-500/30 flex items-center justify-between">
-                    <div>
-                        <p className="text-sm text-zinc-400">Current CGPA</p>
-                        <p className="text-2xl font-bold text-zinc-200">{data.cgpa.toFixed(2)}</p>
+                <div className="mt-6 pt-4 border-t border-indigo-500/30">
+                    <div className="flex items-center justify-between mb-2">
+                        <div>
+                            <p className="text-sm text-zinc-400">Current CGPA</p>
+                            <p className="text-2xl font-bold text-zinc-200">{data.cgpa.toFixed(2)}</p>
+                        </div>
+                        <div className="text-right">
+                            <p className="text-sm text-indigo-300">Simulated CGPA</p>
+                            <p className="text-3xl font-bold text-white">{simulatedStats.cgpa.toFixed(4)}</p>
+                        </div>
                     </div>
-                    <div className="text-right">
-                        <p className="text-sm text-indigo-300">Simulated CGPA</p>
-                        <p className="text-3xl font-bold text-white">{simulatedStats.cgpa.toFixed(2)}</p>
+
+                    {/* Detailed Breakdown */}
+                    <div className="bg-zinc-900/80 rounded p-2 text-[10px] font-mono text-zinc-500 space-y-1">
+                        <div className="flex justify-between">
+                            <span>Start:</span>
+                            <span>{data.totalGpaCredits} Cr / {(data.cgpa * data.totalGpaCredits).toFixed(2)} GPT</span>
+                        </div>
+                        {simulatedStats.addedCredits > 0 && (
+                            <div className="flex justify-between text-indigo-400">
+                                <span>+ Sim:</span>
+                                <span>{simulatedStats.addedCredits} Cr / {simulatedStats.addedGpt.toFixed(2)} GPT</span>
+                            </div>
+                        )}
+                        <div className="flex justify-between border-t border-zinc-700 pt-1 mt-1">
+                            <span>Final:</span>
+                            <span>{simulatedStats.totalCredits} Cr / {simulatedStats.totalGpt.toFixed(2)} GPT</span>
+                        </div>
+                        <div className="text-center pt-1 text-zinc-600 italic">
+                            (Formula: Final GPT / Final Cr)
+                        </div>
                     </div>
                 </div>
             </div>

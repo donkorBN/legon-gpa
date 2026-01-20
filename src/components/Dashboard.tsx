@@ -8,6 +8,7 @@ import { ChevronDown, ChevronUp, AlertTriangle } from 'lucide-react';
 import type { TranscriptAnalysis } from '../utils/gpaCalculator';
 import { calculateCreditsToFirstClass, getGradeDistribution } from '../utils/analytics';
 import { SimulationPanel } from './SimulationPanel';
+import { TargetCalculator } from './TargetCalculator';
 
 interface DashboardProps {
     data: TranscriptAnalysis;
@@ -34,7 +35,11 @@ const Dashboard: React.FC<DashboardProps> = ({ data, onReset: _onReset }) => {
         const runningCgpa = runningCredits > 0 ? runningGpt / runningCredits : 0;
 
         return {
-            name: sem.name.replace(/LEVEL|SEMESTER|First|Second/gi, '').trim().substring(0, 8),
+            name: (() => {
+                const level = sem.name.match(/LEVEL\s+(\d+)/i)?.[1] || '';
+                const semester = sem.name.match(/FIRST/i) ? '1' : sem.name.match(/SECOND/i) ? '2' : '';
+                return level && semester ? `L${level} S${semester}` : sem.name.substring(0, 8);
+            })(),
             gpa: parseFloat(sem.gpa.toFixed(2)),
             cgpa: parseFloat(runningCgpa.toFixed(2)),
         };
@@ -115,6 +120,11 @@ const Dashboard: React.FC<DashboardProps> = ({ data, onReset: _onReset }) => {
                 {/* Simulation Panel */}
                 <div className="md:col-span-4">
                     <SimulationPanel data={data} />
+                </div>
+
+                {/* Target Calculator */}
+                <div className="md:col-span-4">
+                    <TargetCalculator data={data} />
                 </div>
 
                 {/* Charts */}
