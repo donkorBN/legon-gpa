@@ -142,23 +142,25 @@ export const SimulationPanel: React.FC<SimulationPanelProps> = ({ data }) => {
                     </div>
 
                     {/* Detailed Breakdown */}
-                    <div className="bg-zinc-900/80 rounded p-2 text-[10px] font-mono text-zinc-500 space-y-1">
-                        <div className="flex justify-between">
-                            <span>Start:</span>
-                            <span>{data.totalGpaCredits} Cr / {(data.cgpa * data.totalGpaCredits).toFixed(2)} GPT</span>
+                    <div className="bg-zinc-900/80 rounded p-3 text-[11px] font-mono text-zinc-400 space-y-2">
+                        <div className="flex justify-between border-b border-zinc-800 pb-1">
+                            <span>Base:</span>
+                            <span className="text-zinc-300">{simulatedStats.totalGpt.toFixed(2)} GPT / {simulatedStats.totalCredits.toFixed(0)} Cr</span>
                         </div>
-                        {simulatedStats.addedCredits > 0 && (
-                            <div className="flex justify-between text-indigo-400">
-                                <span>+ Sim:</span>
-                                <span>{simulatedStats.addedCredits} Cr / {simulatedStats.addedGpt.toFixed(2)} GPT</span>
+
+                        <div className="space-y-1">
+                            <p className="text-zinc-500">Equation:</p>
+                            <div className="text-center bg-zinc-950/50 p-2 rounded border border-zinc-800/50 overflow-x-auto whitespace-nowrap">
+                                <span className="text-zinc-400">({(simulatedStats.totalGpt - simulatedStats.addedGpt).toFixed(2)} + {simulatedStats.addedGpt.toFixed(2)})</span>
+                                <span className="mx-1">/</span>
+                                <span className="text-zinc-400">({(simulatedStats.totalCredits - simulatedStats.addedCredits).toFixed(0)} + {simulatedStats.addedCredits})</span>
+                                <span className="mx-1">=</span>
+                                <span className="text-white font-bold">{simulatedStats.cgpa.toFixed(4)}</span>
                             </div>
-                        )}
-                        <div className="flex justify-between border-t border-zinc-700 pt-1 mt-1">
-                            <span>Final:</span>
-                            <span>{simulatedStats.totalCredits} Cr / {simulatedStats.totalGpt.toFixed(2)} GPT</span>
                         </div>
-                        <div className="text-center pt-1 text-zinc-600 italic">
-                            (Formula: Final GPT / Final Cr)
+
+                        <div className="text-center text-zinc-600 italic text-[10px]">
+                            (Old GPT + New GPT) / (Old Cr + New Cr)
                         </div>
                     </div>
                 </div>
