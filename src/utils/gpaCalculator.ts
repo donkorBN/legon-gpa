@@ -85,7 +85,7 @@ export const parseTranscript = (text: string): TranscriptAnalysis => {
                 name: line,
                 courses: [],
                 gpa: 0,
-                gpa: 0,
+
                 totalCredits: 0,
                 totalGpaCredits: 0,
                 passedCredits: 0,

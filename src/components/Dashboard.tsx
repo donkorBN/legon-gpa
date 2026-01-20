@@ -59,10 +59,7 @@ const Dashboard: React.FC<DashboardProps> = ({ data, onReset: _onReset }) => {
                     </div>
                 )}
 
-                {/* Simulation Panel */}
-                <div className="md:col-span-4">
-                    <SimulationPanel data={data} />
-                </div>
+
 
                 {/* Main Stats */}
                 <div className="md:col-span-2 p-6 rounded-xl bg-zinc-900/50 border border-zinc-800">
@@ -102,15 +99,15 @@ const Dashboard: React.FC<DashboardProps> = ({ data, onReset: _onReset }) => {
                             ) : (
                                 <p className="text-sm text-emerald-400 mt-1">Target Achieved</p>
                             )}
+                            <div className="h-10 w-10 rounded-full bg-zinc-800 flex items-center justify-center">
+                                <TargetIcon className="w-5 h-5 text-zinc-400" />
+                            </div>
                         </div>
+                    </div>
 
-                        {/* Simulation Panel */}
-                        <div className="md:col-span-4">
-                            <SimulationPanel data={data} />
-                        </div>
-                        <div className="h-10 w-10 rounded-full bg-zinc-800 flex items-center justify-center">
-                            <TargetIcon className="w-5 h-5 text-zinc-400" />
-                        </div>
+                    {/* Simulation Panel */}
+                    <div className="md:col-span-4">
+                        <SimulationPanel data={data} />
                     </div>
                 </div>
 
@@ -163,7 +160,7 @@ const Dashboard: React.FC<DashboardProps> = ({ data, onReset: _onReset }) => {
                     <SemesterRow key={idx} semester={sem} />
                 ))}
             </div>
-        </motion.div>
+        </motion.div >
     );
 };
 

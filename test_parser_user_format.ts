@@ -41,7 +41,8 @@ try {
     const result = parseTranscript(userText);
     console.log("Parsing Successful!");
     console.log("Final CGPA:", result.cgpa);
-    console.log("Total Credits Taken:", result.totalCreditsTaken);
+    console.log("Total Credits Taken (All):", result.totalCreditsTaken);
+    console.log("Total GPA Credits (Graded):", result.totalGpaCredits);
     console.log("Semesters found:", result.semesters.length);
     result.semesters.forEach(s => {
         console.log(`- ${s.name}: ${s.courses.length} courses`);
