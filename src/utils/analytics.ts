@@ -12,8 +12,8 @@ export const calculateCreditsToFirstClass = (analysis: TranscriptAnalysis): numb
     // X = (3.6 * CurrentCredits - CurrentGPT) / 0.4
 
     const target = 3.60;
-    const currentGpt = analysis.cgpa * analysis.totalCreditsTaken;
-    const currentCredits = analysis.totalCreditsTaken;
+    const currentGpt = analysis.cgpa * analysis.totalGpaCredits;
+    const currentCredits = analysis.totalGpaCredits;
 
     if (analysis.cgpa >= target) return 0; // Already there
 

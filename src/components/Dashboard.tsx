@@ -29,7 +29,7 @@ const Dashboard: React.FC<DashboardProps> = ({ data, onReset: _onReset }) => {
         let runningCredits = 0;
         for (let i = 0; i <= idx; i++) {
             runningGpt += data.semesters[i].totalGpt;
-            runningCredits += data.semesters[i].totalCredits;
+            runningCredits += data.semesters[i].totalGpaCredits;
         }
         const runningCgpa = runningCredits > 0 ? runningGpt / runningCredits : 0;
 
@@ -61,54 +61,60 @@ const Dashboard: React.FC<DashboardProps> = ({ data, onReset: _onReset }) => {
 
 
 
-                {/* Main Stats */}
-                <div className="md:col-span-2 p-6 rounded-xl bg-zinc-900/50 border border-zinc-800">
-                    <div className="flex flex-col h-full justify-between">
+                {/* Stats Grid */}
+                <div className="md:col-span-4 grid grid-cols-1 md:grid-cols-4 gap-4">
+                    {/* Card 1: Current CGPA */}
+                    <div className="p-6 rounded-xl bg-zinc-900/50 border border-zinc-800 flex flex-col justify-between">
                         <div>
                             <p className="text-zinc-500 text-sm font-medium">Current CGPA</p>
-                            <h2 className="text-5xl font-bold mt-2 tracking-tight">{data.cgpa.toFixed(2)}</h2>
+                            <h2 className="text-4xl font-bold mt-2 tracking-tight text-white">{data.cgpa.toFixed(2)}</h2>
                         </div>
-                        <div className="mt-8">
-                            <div className="flex items-center gap-2 mb-2">
-                                <div className={`w-2 h-2 rounded-full ${data.degreeClass === 'First Class' ? 'bg-emerald-500' : 'bg-zinc-500'}`} />
-                                <span className="text-sm font-medium text-zinc-300">{data.degreeClass}</span>
-                            </div>
-                            <p className="text-xs text-zinc-500">Based on official University of Ghana grading scale</p>
+                        <div className="mt-4 flex items-center gap-2">
+                            <div className={`w-2 h-2 rounded-full ${data.degreeClass === 'First Class' ? 'bg-emerald-500' : 'bg-zinc-500'}`} />
+                            <span className="text-xs font-medium text-zinc-300">{data.degreeClass}</span>
+                        </div>
+                    </div>
+
+                    {/* Card 2: FGPA */}
+                    <div className="p-6 rounded-xl bg-zinc-900/50 border border-zinc-800 flex flex-col justify-between">
+                        <div>
+                            <p className="text-zinc-500 text-sm font-medium">FGPA (Est.)</p>
+                            <h2 className="text-4xl font-bold mt-2 tracking-tight text-zinc-200">{data.fgpa.toFixed(2)}</h2>
+                        </div>
+                        <p className="text-xs text-zinc-500 mt-4">Weighted 1:1:2:2</p>
+                    </div>
+
+                    {/* Card 3: Credits */}
+                    <div className="p-6 rounded-xl bg-zinc-900/50 border border-zinc-800 flex flex-col justify-between">
+                        <div>
+                            <p className="text-zinc-500 text-sm font-medium">Credits Earned</p>
+                            <h2 className="text-4xl font-bold mt-2 tracking-tight text-zinc-200">{data.totalCreditsPassed}</h2>
+                        </div>
+                        <p className="text-xs text-zinc-500 mt-4">of {data.totalCreditsTaken} Registered</p>
+                    </div>
+
+                    {/* Card 4: Goal */}
+                    <div className="p-6 rounded-xl bg-zinc-900/50 border border-zinc-800 flex flex-col justify-between">
+                        <div>
+                            <p className="text-zinc-500 text-sm font-medium">First Class Goal</p>
+                            {creditsToFirstClass && creditsToFirstClass > 0 ? (
+                                <div className="mt-2">
+                                    <h2 className="text-4xl font-bold tracking-tight text-white">{creditsToFirstClass}</h2>
+                                    <p className="text-xs text-zinc-400 mt-1">credits of 'A' needed</p>
+                                </div>
+                            ) : (
+                                <div className="mt-2">
+                                    <TargetIcon className="w-8 h-8 text-emerald-500 mb-2" />
+                                    <p className="text-sm text-emerald-400 font-medium">Target Achieved</p>
+                                </div>
+                            )}
                         </div>
                     </div>
                 </div>
 
-                <div className="md:col-span-2 grid grid-cols-2 gap-4">
-                    <div className="p-6 rounded-xl bg-zinc-900/50 border border-zinc-800">
-                        <p className="text-zinc-500 text-sm font-medium">FGPA (Est.)</p>
-                        <h3 className="text-3xl font-bold mt-2">{data.fgpa.toFixed(2)}</h3>
-                        <p className="text-xs text-zinc-500 mt-2">Weighted 1:1:2:2</p>
-                    </div>
-                    <div className="p-6 rounded-xl bg-zinc-900/50 border border-zinc-800">
-                        <p className="text-zinc-500 text-sm font-medium">Credits</p>
-                        <h3 className="text-3xl font-bold mt-2">{data.totalCreditsTaken}</h3>
-                        <p className="text-xs text-zinc-500 mt-2">{data.totalCreditsPassed} Passed</p>
-                    </div>
-                    <div className="col-span-2 p-6 rounded-xl bg-zinc-900/50 border border-zinc-800 flex items-center justify-between">
-                        <div>
-                            <p className="text-zinc-500 text-sm font-medium">First Class Goal</p>
-                            {creditsToFirstClass && creditsToFirstClass > 0 ? (
-                                <p className="text-sm text-zinc-300 mt-1">
-                                    Need <span className="text-white font-bold">{creditsToFirstClass}</span> credits of 'A'
-                                </p>
-                            ) : (
-                                <p className="text-sm text-emerald-400 mt-1">Target Achieved</p>
-                            )}
-                            <div className="h-10 w-10 rounded-full bg-zinc-800 flex items-center justify-center">
-                                <TargetIcon className="w-5 h-5 text-zinc-400" />
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* Simulation Panel */}
-                    <div className="md:col-span-4">
-                        <SimulationPanel data={data} />
-                    </div>
+                {/* Simulation Panel */}
+                <div className="md:col-span-4">
+                    <SimulationPanel data={data} />
                 </div>
 
                 {/* Charts */}
