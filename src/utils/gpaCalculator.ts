@@ -6,13 +6,16 @@ export interface Course {
     credits: number;
     grade: Grade;
     gpt: number;
+    isResit?: boolean; // E, F, or UGRC with D/D+
+    isPending?: boolean; // N/A
 }
 
 export interface Semester {
     name: string;
     courses: Course[];
     gpa: number;
-    totalCredits: number;
+    totalCredits: number; // All registered credits (including N/A)
+    totalGpaCredits: number; // Only graded credits (A-F)
     passedCredits: number;
     totalGpt: number;
     officialStats?: {
@@ -35,6 +38,7 @@ export interface TranscriptAnalysis {
     fgpa: number;
     degreeClass: string;
     totalCreditsTaken: number;
+    totalGpaCredits: number;
     totalCreditsPassed: number;
 }
 
@@ -81,7 +85,9 @@ export const parseTranscript = (text: string): TranscriptAnalysis => {
                 name: line,
                 courses: [],
                 gpa: 0,
+                gpa: 0,
                 totalCredits: 0,
+                totalGpaCredits: 0,
                 passedCredits: 0,
                 totalGpt: 0,
                 officialStats
@@ -103,6 +109,12 @@ export const parseTranscript = (text: string): TranscriptAnalysis => {
                 let title = line.substring(codeEndIndex, creditsIndex).trim();
                 if (!title) title = code;
 
+                if (!title) title = code;
+
+                // UGRC courses with D or D+ are also considered for "resit" simulation (improvement)
+                // Standard resits are E or F
+                const isResit = grade === 'E' || grade === 'F' || (code.startsWith('UGRC') && (grade === 'D' || grade === 'D+'));
+
                 if (grade !== 'N/A') {
                     const gpt = credits * GRADE_POINTS[grade];
                     currentSemester.courses.push({
@@ -110,7 +122,18 @@ export const parseTranscript = (text: string): TranscriptAnalysis => {
                         title,
                         credits,
                         grade,
-                        gpt
+                        gpt,
+                        isResit
+                    });
+                } else {
+                    // Add pending courses with 0 GPT/Grade but marked as pending
+                    currentSemester.courses.push({
+                        code,
+                        title,
+                        credits,
+                        grade,
+                        gpt: 0,
+                        isPending: true
                     });
                 }
             }
@@ -131,11 +154,15 @@ export const parseTranscript = (text: string): TranscriptAnalysis => {
 const finalizeSemester = (sem: Semester): Semester => {
     let totalGpt = 0;
     let totalCredits = 0;
+    let totalGpaCredits = 0;
     let passedCredits = 0;
 
     for (const course of sem.courses) {
         totalGpt += course.gpt;
         totalCredits += course.credits;
+        if (course.grade !== 'N/A') {
+            totalGpaCredits += course.credits;
+        }
         if (GRADE_POINTS[course.grade] >= 1.0) {
             passedCredits += course.credits;
         }
@@ -143,8 +170,9 @@ const finalizeSemester = (sem: Semester): Semester => {
 
     return {
         ...sem,
-        gpa: totalCredits > 0 ? totalGpt / totalCredits : 0,
+        gpa: totalGpaCredits > 0 ? totalGpt / totalGpaCredits : 0,
         totalCredits,
+        totalGpaCredits,
         passedCredits,
         totalGpt
     };
@@ -153,6 +181,7 @@ const finalizeSemester = (sem: Semester): Semester => {
 const calculateAnalytics = (semesters: Semester[]): TranscriptAnalysis => {
     const levels: Record<string, Level> = {};
     let totalCreditsTaken = 0;
+    let totalGpaCredits = 0;
     let totalCreditsPassed = 0;
     let totalGptAll = 0;
 
@@ -170,6 +199,7 @@ const calculateAnalytics = (semesters: Semester[]): TranscriptAnalysis => {
         levels[levelKey].semesters.push(sem);
 
         totalCreditsTaken += sem.totalCredits;
+        totalGpaCredits += sem.totalGpaCredits;
         totalCreditsPassed += sem.passedCredits;
         totalGptAll += sem.totalGpt;
     }
@@ -182,24 +212,22 @@ const calculateAnalytics = (semesters: Semester[]): TranscriptAnalysis => {
 
         for (const sem of level.semesters) {
             levelTotalGpt += sem.totalGpt;
-            levelTotalCredits += sem.totalCredits;
+            levelTotalCredits += sem.totalGpaCredits; // Use GPA credits for level GPA
         }
 
         level.gpa = levelTotalCredits > 0 ? levelTotalGpt / levelTotalCredits : 0;
         levelList.push(level);
     }
 
-    const cgpa = totalCreditsTaken > 0 ? totalGptAll / totalCreditsTaken : 0;
+    const cgpa = totalGpaCredits > 0 ? totalGptAll / totalGpaCredits : 0;
 
-    // Use Official Stats from the latest semester if available
-    // This overrides the calculated CGPA to match the transcript exactly
-    const latestSemester = semesters[semesters.length - 1];
-    const officialCgpa = latestSemester?.officialStats?.cgpa;
-    const finalCgpa = officialCgpa !== undefined ? officialCgpa : cgpa;
+    // We do NOT override with official stats anymore, per user request.
+    // We just pass the calculated values.
+    // The Dashboard will compare these with officialStats to show a warning.
 
-    // Also use official CCT/CCP if available
-    const finalCct = latestSemester?.officialStats?.cct ?? totalCreditsTaken;
-    const finalCcp = latestSemester?.officialStats?.ccp ?? totalCreditsPassed;
+    const finalCgpa = cgpa;
+    const finalCct = totalCreditsTaken;
+    const finalCcp = totalCreditsPassed;
 
 
 
@@ -237,6 +265,7 @@ const calculateAnalytics = (semesters: Semester[]): TranscriptAnalysis => {
         fgpa,
         degreeClass,
         totalCreditsTaken: finalCct,
+        totalGpaCredits,
         totalCreditsPassed: finalCcp
     };
 };

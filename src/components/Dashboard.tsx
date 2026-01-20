@@ -7,6 +7,7 @@ import {
 import { ChevronDown, ChevronUp, AlertTriangle } from 'lucide-react';
 import type { TranscriptAnalysis } from '../utils/gpaCalculator';
 import { calculateCreditsToFirstClass, getGradeDistribution } from '../utils/analytics';
+import { SimulationPanel } from './SimulationPanel';
 
 interface DashboardProps {
     data: TranscriptAnalysis;
@@ -53,10 +54,15 @@ const Dashboard: React.FC<DashboardProps> = ({ data, onReset: _onReset }) => {
                         <AlertTriangle className="w-5 h-5 text-amber-500 shrink-0" />
                         <p className="text-sm text-amber-200">
                             <span className="font-bold">Note:</span> Your transcript's official CGPA ({data.cgpa.toFixed(2)}) differs from the calculation based on listed courses ({rawCgpa.toFixed(2)}).
-                            We are using the official value.
+                            The school may have failed to update the final value. We are using the calculated value based on your uploaded results.
                         </p>
                     </div>
                 )}
+
+                {/* Simulation Panel */}
+                <div className="md:col-span-4">
+                    <SimulationPanel data={data} />
+                </div>
 
                 {/* Main Stats */}
                 <div className="md:col-span-2 p-6 rounded-xl bg-zinc-900/50 border border-zinc-800">
@@ -96,6 +102,11 @@ const Dashboard: React.FC<DashboardProps> = ({ data, onReset: _onReset }) => {
                             ) : (
                                 <p className="text-sm text-emerald-400 mt-1">Target Achieved</p>
                             )}
+                        </div>
+
+                        {/* Simulation Panel */}
+                        <div className="md:col-span-4">
+                            <SimulationPanel data={data} />
                         </div>
                         <div className="h-10 w-10 rounded-full bg-zinc-800 flex items-center justify-center">
                             <TargetIcon className="w-5 h-5 text-zinc-400" />
