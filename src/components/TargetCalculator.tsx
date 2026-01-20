@@ -43,55 +43,55 @@ export const TargetCalculator: React.FC<TargetCalculatorProps> = ({ data }) => {
     };
 
     return (
-        <div className="p-6 rounded-xl bg-emerald-900/20 border border-emerald-500/30">
+        <div className="p-6 rounded-xl bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-500/30 shadow-sm dark:shadow-none">
             <div className="flex items-center gap-3 mb-6">
-                <Target className="w-6 h-6 text-emerald-400" />
-                <h3 className="text-lg font-bold text-emerald-100">Target CGPA Calculator</h3>
+                <Target className="w-6 h-6 text-emerald-600 dark:text-emerald-400" />
+                <h3 className="text-lg font-bold text-emerald-900 dark:text-emerald-100">Target CGPA Calculator</h3>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-end">
                 <div>
-                    <label className="block text-xs text-emerald-300 mb-1.5 font-medium">Target CGPA</label>
+                    <label className="block text-xs text-emerald-700 dark:text-emerald-300 mb-1.5 font-medium">Target CGPA</label>
                     <input
                         type="number"
                         step="0.01"
                         max="4.0"
                         placeholder="e.g. 3.50"
-                        className="w-full bg-zinc-900/50 border border-zinc-700 rounded p-2 text-white focus:border-emerald-500 focus:outline-none"
+                        className="w-full bg-white dark:bg-zinc-900/50 border border-zinc-200 dark:border-zinc-700 rounded p-2 text-zinc-900 dark:text-white focus:border-emerald-500 focus:outline-none"
                         value={targetCgpa}
                         onChange={(e) => setTargetCgpa(e.target.value)}
                     />
                 </div>
 
                 <div>
-                    <label className="block text-xs text-emerald-300 mb-1.5 font-medium">Est. Remaining Credits</label>
+                    <label className="block text-xs text-emerald-700 dark:text-emerald-300 mb-1.5 font-medium">Est. Remaining Credits</label>
                     <input
                         type="number"
                         step="1"
                         placeholder="e.g. 30"
-                        className="w-full bg-zinc-900/50 border border-zinc-700 rounded p-2 text-white focus:border-emerald-500 focus:outline-none"
+                        className="w-full bg-white dark:bg-zinc-900/50 border border-zinc-200 dark:border-zinc-700 rounded p-2 text-zinc-900 dark:text-white focus:border-emerald-500 focus:outline-none"
                         value={remainingCredits}
                         onChange={(e) => setRemainingCredits(e.target.value)}
                     />
                 </div>
 
-                <div className="bg-zinc-900/50 rounded-lg p-3 border border-zinc-800 flex items-center justify-between">
+                <div className="bg-white dark:bg-zinc-900/50 rounded-lg p-3 border border-zinc-200 dark:border-zinc-800 flex items-center justify-between">
                     <div className="text-xs text-zinc-500">Required Avg. GPA</div>
                     {calculation ? (
-                        <div className={`text-xl font-bold ${calculation.isPossible ? 'text-emerald-400' : 'text-red-400'}`}>
+                        <div className={`text-xl font-bold ${calculation.isPossible ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-500 dark:text-red-400'}`}>
                             {calculation.requiredGpa.toFixed(2)}
                         </div>
                     ) : (
-                        <div className="text-zinc-600">-</div>
+                        <div className="text-zinc-400 dark:text-zinc-600">-</div>
                     )}
                 </div>
             </div>
 
             {calculation && (
-                <div className="mt-4 p-3 rounded bg-zinc-900/30 border border-zinc-800/50 flex items-start gap-3">
-                    <ArrowRight className={`w-5 h-5 mt-0.5 ${calculation.isPossible ? 'text-emerald-500' : 'text-red-500'}`} />
+                <div className="mt-4 p-3 rounded bg-zinc-50 dark:bg-zinc-900/30 border border-zinc-200 dark:border-zinc-800/50 flex items-start gap-3">
+                    <ArrowRight className={`w-5 h-5 mt-0.5 ${calculation.isPossible ? 'text-emerald-600 dark:text-emerald-500' : 'text-red-500 dark:text-red-500'}`} />
                     <div>
-                        <p className={`text-sm font-medium ${calculation.isPossible ? 'text-emerald-200' : 'text-red-300'}`}>
+                        <p className={`text-sm font-medium ${calculation.isPossible ? 'text-emerald-800 dark:text-emerald-200' : 'text-red-700 dark:text-red-300'}`}>
                             {getGradeDescription(calculation.requiredGpa)}
                         </p>
                         <p className="text-xs text-zinc-500 mt-1">

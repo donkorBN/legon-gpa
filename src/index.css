@@ -1,6 +1,7 @@
 @import "tailwindcss";
-
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -10,9 +11,18 @@
 
 :root {
   font-family: var(--font-sans);
+  /* Light Mode Defaults */
+  background-color: #ffffff;
+  /* white */
+  color: #09090b;
+  /* zinc-950 */
+  -webkit-font-smoothing: antialiased;
+}
+
+:root.dark {
+  /* Dark Mode Overrides */
   background-color: var(--color-zinc-950);
   color: var(--color-zinc-50);
-  -webkit-font-smoothing: antialiased;
 }
 
 /* Minimalist Scrollbar */
@@ -25,12 +35,22 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #27272a;
-  /* Zinc 800 */
+  background: #d4d4d8;
+  /* Zinc 300 (Light) */
   border-radius: 3px;
 }
 
+:root.dark ::-webkit-scrollbar-thumb {
+  background: #27272a;
+  /* Zinc 800 (Dark) */
+}
+
 ::-webkit-scrollbar-thumb:hover {
+  background: #a1a1aa;
+  /* Zinc 400 */
+}
+
+:root.dark ::-webkit-scrollbar-thumb:hover {
   background: #3f3f46;
   /* Zinc 700 */
 }
