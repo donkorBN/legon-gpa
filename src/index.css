@@ -25,6 +25,16 @@
   color: var(--color-zinc-50);
 }
 
+/* Prevent zoom on mobile inputs */
+@media screen and (max-width: 768px) {
+
+  input,
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+}
+
 /* Minimalist Scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
